@@ -1,0 +1,21 @@
+# Active with: --spring.profiles.active=prod
+# (Still uses the in-memory H2 database so the demo runs anywhere. In a real project you would
+#  point spring.datasource.* at PostgreSQL/MySQL and set ddl-auto to validate + use Flyway/Liquibase.)
+spring:
+  h2:
+    console:
+      enabled: false
+  jpa:
+    show-sql: false
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.interview.spring: INFO
+
+app:
+  environment-message: "PROD profile: H2 console disabled, less logging"

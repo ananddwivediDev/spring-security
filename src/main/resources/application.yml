@@ -1,0 +1,89 @@
+# =====================================================================
+#  Main configuration (applies to every profile)
+#  Profile-specific files override these: application-dev.yml, application-prod.yml
+# =====================================================================
+spring:
+  application:
+    name: spring-boot-interview
+  profiles:
+    active: dev                     # change to "prod" or run with --spring.profiles.active=prod
+
+  datasource:
+    url: jdbc:h2:mem:interviewdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop         # schema generated from @Entity classes (never use in production)
+    open-in-view: false             # interview topic: disable OSIV, map to DTOs inside @Transactional services
+    properties:
+      hibernate:
+        format_sql: true
+        generate_statistics: true   # used by the N+1 demo to count SQL statements
+
+  mvc:
+    problemdetails:
+      enabled: true                 # RFC 7807 / 9457 error responses
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+
+# ---------------------------------------------------------------------
+#  Custom, type-safe properties -> bound to AppProperties (@ConfigurationProperties)
+# ---------------------------------------------------------------------
+app:
+  name: Spring Boot Interview Lab
+  version: 1.0.0
+  jwt:
+    # HMAC-SHA256 key, must be at least 32 characters. Override with env var APP_JWT_SECRET in real life!
+    secret: change-me-this-is-a-demo-secret-key-at-least-32-bytes-long
+    expiry: 1h
+    issuer: spring-interview-lab
+  features:
+    audit-banner: true              # toggles a @ConditionalOnProperty bean
+
+# ---------------------------------------------------------------------
+#  Actuator
+# ---------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,beans,env,mappings,conditions,loggers,caches,scheduledtasks,configprops
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+info:
+  app:
+    name: ${app.name}
+    description: Hands-on Spring Boot interview preparation
+    version: ${app.version}
+
+# ---------------------------------------------------------------------
+#  Swagger / OpenAPI (springdoc)
+# ---------------------------------------------------------------------
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+logging:
+  level:
+    com.interview.spring: DEBUG
+    # generate_statistics would otherwise print "Session Metrics" after every request
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: WARN

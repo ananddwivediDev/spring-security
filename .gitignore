@@ -1,0 +1,8 @@
+target/
+out/
+*.class
+*.log
+.idea/workspace.xml
+.idea/shelf/
+*.iws
+.DS_Store
